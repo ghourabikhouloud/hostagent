@@ -1,0 +1,54 @@
+# docker-compose.yml
+version: '3.8'
+services:
+  host_agent:
+    build:
+      context: .
+      dockerfile: host_agent/Dockerfile
+    ports:
+      - "8000:8000" 
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY} 
+      A2A_CODEGEN_AGENT_URL: http://a2a_codegen_agent:8001
+      GIT_AGENT_URL: http://git_agent:8002
+      UML_AGENT_URL: http://uml_agent:8003
+      CI_CD_AGENT_URL: http://ci_cd_agent:8004
+    depends_on:
+      - a2a_codegen_agent
+      - git_agent
+      - uml_agent
+      - ci_cd_agent
+
+  a2a_codegen_agent:
+    build:
+      context: .
+      dockerfile: a2a_codegen_agent/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY} # Example: This agent might use OpenAI
+
+  git_agent:
+    build:
+      context: .
+      dockerfile: git_agent/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN} 
+
+  uml_agent:
+    build:
+      context: .
+      dockerfile: uml_agent/Dockerfile
+    ports:
+      - "8003:8003"
+
+  ci_cd_agent:
+    build:
+      context: .
+      dockerfile: ci_cd_agent/Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
